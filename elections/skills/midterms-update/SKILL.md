@@ -113,7 +113,7 @@ Show the user the change report and ask before publishing, because publishing pu
 ```
 
 The script:
-- copies the four pages into the site repo (`~/code/watchagent/terraform-simple/landing-page/elections/midterms2026/`), so the blog skill's full `aws s3 sync --delete` keeps them;
+- copies the four pages into the site repo (`~/code/tapaskroy-me/elections/midterms2026/`), so the blog skill's full `aws s3 sync --delete` keeps them;
 - syncs only that folder to S3;
 - invalidates `/elections/midterms2026/*` on CloudFront.
 

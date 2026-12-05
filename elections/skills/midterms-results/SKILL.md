@@ -14,6 +14,7 @@ Four results pages are built from it and published, unlisted, to **tapaskroy.me/
 | `wings.html` | `build_wings.py` | `wings/*.json` (members and nominees by party wing), `wings/matchups.json`, `results.json` |
 | `review.html` | `build_review.py` | `review/analysis.json` (from `review/analyze.py`), `review/counterfactuals.json` |
 | `houseseats.html` | `build_houseseats.py` | AP's live feed directly (seats and House vote by state); cross-checks `results.json` |
+| `demographics.html` | `build_demographics.py` | `demographics/analysis.json` (Census measures vs. district party; see `demographics/README.md`) |
 
 Run everything with Homebrew's Python (`/opt/homebrew/bin/python3`, or `PATH=/opt/homebrew/bin:$PATH ./publish_site.sh`): the
 system `python3` is 3.9 and the builders need 3.12+. `python3` below means that one.
@@ -23,7 +24,7 @@ Forecast updates with new polls are a different skill (midterms-update); after N
 ## Standing rules
 
 - Never link these pages from the site root or the blog unless Tapas says so. The nav (`site_chrome.SHEETS`) links Overview, Senate,
-  House, Governors, Scorecard and, since Nov 27 at Tapas's request, Review. `wings.html` and `houseseats.html` are reachable only by URL.
+  House, Governors, Scorecard and, since Nov 27 at Tapas's request, Review. `wings.html`, `houseseats.html` and `demographics.html` are reachable only by URL.
 - `frozen/` must never change. The four live forecast pages (index, senate, house, governors) are the frozen copies with only the
   nav links added since the freeze: `nav_frozen.py` writes them (`publish_site.sh` runs it) and asserts nothing else differs. Never
   rebuild them with `build_index.py` or the other sheet builders. Check after every publish.
@@ -87,10 +88,10 @@ python3 build_houseseats.py           # asserts state sums = AP's national House
 ```
 ./publish_site.sh
 B=https://tapaskroy.me/elections/midterms2026
-for p in scorecard.html wings.html review.html houseseats.html; do curl -s -A "Mozilla/5.0" "$B/$p" | cmp -s - $p && echo "$p ok"; done
+for p in scorecard.html wings.html review.html houseseats.html demographics.html; do curl -s -A "Mozilla/5.0" "$B/$p" | cmp -s - $p && echo "$p ok"; done
 for p in index.html senate.html house.html governors.html; do curl -s -A "Mozilla/5.0" "$B/$p" | cmp -s - $p && echo "$p = nav_frozen copy"; done  # nav_frozen.py checked it against frozen/
-for u in https://tapaskroy.me/ https://tapaskroy.me/blog/; do echo "$u: $(curl -s -A 'Mozilla/5.0' $u | grep -c -E 'midterms2026|wings.html|review.html|houseseats.html') links"; done
-for u in $B/ $B/scorecard.html $B/review.html; do echo "$u: $(curl -s -A 'Mozilla/5.0' $u | grep -c -E 'wings.html|houseseats.html') links"; done
+for u in https://tapaskroy.me/ https://tapaskroy.me/blog/; do echo "$u: $(curl -s -A 'Mozilla/5.0' $u | grep -c -E 'midterms2026|wings.html|review.html|houseseats.html|demographics.html') links"; done
+for u in $B/ $B/scorecard.html $B/review.html; do echo "$u: $(curl -s -A 'Mozilla/5.0' $u | grep -c -E 'wings.html|houseseats.html|demographics.html') links"; done
 python3 -c "import json,hashlib;m=json.load(open('frozen/manifest.json'))['files'];print(all(hashlib.sha256(open('frozen/'+f,'rb').read()).hexdigest()==h for f,h in m.items()))"
 ```
 CloudFront can lag a minute or two; recheck a mismatch before worrying.
